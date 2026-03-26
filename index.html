@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mente Viva | IA Terapêutica & Filosófica</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --azul-marinho: #002333;
+            --azul-petroleo: #154c59;
+            --azul-claro: #8dabc4;
+            --branco-gelo: #f4f7f6;
+            --cinza-suave: #e0e5e5;
+            --texto: #2c3e50;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--branco-gelo); color: var(--texto); overflow: hidden; }
+
+        /* --- Tela de Login --- */
+        #login-screen {
+            position: fixed; width: 100%; height: 100%; background: linear-gradient(135deg, var(--azul-marinho), var(--azul-petroleo));
+            display: flex; align-items: center; justify-content: center; z-index: 1000;
+        }
+        .login-card {
+            background: white; padding: 40px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            width: 100%; max-width: 400px; text-align: center;
+        }
+        .login-card h2 { color: var(--azul-marinho); margin-bottom: 20px; }
+        input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid var(--cinza-suave); border-radius: 8px; }
+        .btn-entrar { background: var(--azul-petroleo); color: white; border: none; padding: 12px; width: 100%; border-radius: 8px; cursor: pointer; transition: 0.3s; }
+        .btn-entrar:hover { background: var(--azul-marinho); }
+
+        /* --- Layout Principal --- */
+        #main-app { display: none; height: 100vh; grid-template-columns: 280px 1fr; }
+
+        /* Sidebar */
+        aside { 
+            background: var(--azul-marinho); color: white; padding: 20px; 
+            display: flex; flex-direction: column; overflow-y: auto;
+        }
+        .brand { font-size: 1.5rem; font-weight: 600; margin-bottom: 30px; text-align: center; color: var(--azul-claro); }
+        .persona-btn {
+            background: rgba(255,255,255,0.05); border: none; color: white; padding: 15px;
+            margin-bottom: 10px; border-radius: 10px; cursor: pointer; text-align: left;
+            transition: 0.3s; border-left: 4px solid transparent;
+        }
+        .persona-btn:hover, .persona-btn.active { background: rgba(255,255,255,0.15); border-left-color: var(--azul-claro); }
+        .persona-btn small { display: block; font-size: 0.75rem; opacity: 0.7; }
+
+        /* Chat Area */
+        main { display: flex; flex-direction: column; background: var(--branco-gelo); position: relative; }
+        header { 
+            padding: 20px 40px; background: white; border-bottom: 1px solid var(--cinza-suave);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        #chat-window { flex: 1; padding: 40px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; }
+        
+        /* Balões de Mensagem */
+        .msg { max-width: 70%; padding: 15px 20px; border-radius: 15px; line-height: 1.5; position: relative; }
+        .msg.user { align-self: flex-end; background: var(--azul-petroleo); color: white; border-bottom-right-radius: 2px; }
+        .msg.ai { align-self: flex-start; background: white; border: 1px solid var(--cinza-suave); border-bottom-left-radius: 2px; }
+
+        /* Controles de Mensagem */
+        .msg-tools { font-size: 0.7rem; margin-top: 8px; display: flex; gap: 10px; opacity: 0.6; cursor: pointer; }
+
+        /* Input Area */
+        .input-container { padding: 25px 40px; background: white; border-top: 1px solid var(--cinza-suave); display: flex; gap: 15px; }
+        textarea { flex: 1; border: 1px solid var(--cinza-suave); border-radius: 10px; padding: 12px; resize: none; height: 50px; font-family: inherit; }
+        
+        .action-bar { display: flex; gap: 10px; padding: 10px 40px; background: var(--branco-gelo); }
+        .action-btn { background: none; border: 1px solid var(--azul-claro); color: var(--azul-petroleo); padding: 5px 12px; border-radius: 5px; cursor: pointer; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+
+    <section id="login-screen">
+        <div class="login-card">
+            <h2>Mente Viva</h2>
+            <p style="font-size: 0.9rem; color: #666; margin-bottom: 20px;">Portal do Profissional de Saúde</p>
+            <input type="email" placeholder="E-mail (Gmail, Yahoo, Hotmail...)" id="user-email">
+            <input type="password" placeholder="Senha">
+            <button class="btn-entrar" onclick="login()">Acessar Plataforma</button>
+        </div>
+    </section>
+
+    <div id="main-app">
+        <aside>
+            <div class="brand">Mente Viva</div>
+            <button class="persona-btn active" onclick="setPersona('Eberton', 'Psicólogo e Psicanalista')">
+                Eberton <small>Psicologia & Psicanálise</small>
+            </button>
+            <button class="persona-btn" onclick="setPersona('Jociane', 'Psicoterapeuta e Terapeuta Emocional')">
+                Jociane <small>Psicoterapia Emocional</small>
+            </button>
+            <button class="persona-btn" onclick="setPersona('Peterson', 'TCC e PNL')">
+                Peterson <small>Cognitivo Comportamental / PNL</small>
+            </button>
+            <button class="persona-btn" onclick="setPersona('Thainara', 'Terapeuta Holística')">
+                Thainara <small>Abordagem Holística</small>
+            </button>
+            <button class="persona-btn" onclick="setPersona('Dener', 'Filósofo')">
+                Dener <small>Reflexão Filosófica</small>
+            </button>
+            <button class="persona-btn" onclick="setPersona('Juliana', 'Psicopedagoga Clínica')">
+                Juliana <small>Psicopedagogia</small>
+            </button>
+            <button class="persona-btn" onclick="setPersona('Gustavo', 'Terapeuta Sistêmico')">
+                Gustavo <small>Sistêmica e Integrativa</small>
+            </button>
+        </aside>
+
+        <main>
+            <header>
+                <div>
+                    <h3 id="current-name">Eberton</h3>
+                    <p id="current-role" style="font-size: 0.8rem; color: var(--azul-petroleo);">Psicólogo e Psicanalista</p>
+                </div>
+                <div style="font-size: 0.8rem; color: #999;">Rede de Apoio: Gemini/ChatGPT Ativa</div>
+            </header>
+
+            <div id="chat-window">
+                <div class="msg ai">
+                    Olá. Sou o Eberton. Como posso auxiliar em sua prática clínica ou reflexão teórica hoje?
+                    <div class="msg-tools"><span>Copiar</span></div>
+                </div>
+            </div>
+
+            <div class="action-bar">
+                <button class="action-btn" onclick="clearChat()">Limpar Sessão</button>
+                <button class="action-btn" onclick="alert('Conversa arquivada com sucesso!')">Arquivar</button>
+                <button class="action-btn" onclick="exportChat()">Exportar PDF/E-mail</button>
+            </div>
+
+            <div class="input-container">
+                <textarea id="user-input" placeholder="Descreva o caso ou dúvida técnica..."></textarea>
+                <button class="btn-entrar" style="width: 100px;" onclick="sendMessage()">Enviar</button>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function login() {
+            const email = document.getElementById('user-email').value;
+            if(email.includes('@')) {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('main-app').style.display = 'grid';
+            } else {
+                alert('Por favor, insira um e-mail válido.');
+            }
+        }
+
+        function setPersona(name, role) {
+            document.getElementById('current-name').innerText = name;
+            document.getElementById('current-role').innerText = role;
+            
+            // Simula troca de sala
+            const chat = document.getElementById('chat-window');
+            chat.innerHTML = `<div class="msg ai">Sessão iniciada com <b>${name}</b>. Como posso colaborar com sua visão sobre este atendimento?</div>`;
+            
+            // Update active button
+            document.querySelectorAll('.persona-btn').forEach(btn => btn.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('user-input');
+            const chat = document.getElementById('chat-window');
+            
+            if (input.value.trim() === "") return;
+
+            // Mensagem do Usuário
+            const userDiv = document.createElement('div');
+            userDiv.className = 'msg user';
+            userDiv.innerText = input.value;
+            chat.appendChild(userDiv);
+
+            // Simulação de Resposta IA (Aqui conectaria com a API)
+            setTimeout(() => {
+                const aiDiv = document.createElement('div');
+                aiDiv.className = 'msg ai';
+                aiDiv.innerHTML = `Entendo a complexidade deste ponto. Com base em evidências científicas e na abordagem de ${document.getElementById('current-name').innerText}, sugiro considerar o seguinte aspecto... <div class="msg-tools"><span onclick="copyMsg(this)">Copiar</span></div>`;
+                chat.appendChild(aiDiv);
+                chat.scrollTop = chat.scrollHeight;
+            }, 1000);
+
+            input.value = "";
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        function clearChat() {
+            if(confirm("Deseja apagar todo o histórico desta sessão?")) {
+                document.getElementById('chat-window').innerHTML = "";
+            }
+        }
+
+        function copyMsg(el) {
+            const text = el.parentElement.parentElement.innerText.replace('Copiar', '');
+            navigator.clipboard.writeText(text);
+            alert('Copiado para a área de transferência!');
+        }
+
+        function exportChat() {
+            alert('Gerando arquivo para envio automático...');
+        }
+    </script>
+</body>
+</html>
